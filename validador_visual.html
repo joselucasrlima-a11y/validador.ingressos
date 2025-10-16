@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Validador de Ingressos - Cinema</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+<style>
+    body {
+        font-family: 'Roboto', sans-serif;
+        background: linear-gradient(to right, #ff7e5f, #feb47b);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+    }
+    .container {
+        background-color: #fff;
+        padding: 30px 40px;
+        border-radius: 15px;
+        box-shadow: 0 12px 25px rgba(0,0,0,0.3);
+        width: 400px;
+        text-align: center;
+        transition: transform 0.3s;
+    }
+    .container:hover { transform: translateY(-5px); }
+    h1 { margin-bottom: 20px; color: #333; }
+    label { display: block; margin: 12px 0 5px; font-weight: bold; text-align: left; }
+    input[type="text"] { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #ccc; font-size: 16px; }
+    .checkbox-group { text-align: left; margin-top: 10px; }
+    input[type="checkbox"] { margin-right: 8px; }
+    button {
+        margin-top: 20px;
+        width: 100%;
+        padding: 12px;
+        border: none;
+        background-color: #ff6f61;
+        color: #fff;
+        font-size: 16px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: bold;
+        transition: background-color 0.3s;
+    }
+    button:hover { background-color: #ff3b2e; }
+    .resultado {
+        margin-top: 20px;
+        font-weight: bold;
+        font-size: 18px;
+        min-height: 40px;
+        opacity: 0;
+        transition: opacity 0.5s, transform 0.5s;
+    }
+    .show { opacity: 1; transform: translateY(0); }
+    .permissao { color: green; }
+    .negado { color: red; }
+    .historico {
+        margin-top: 20px;
+        text-align: left;
+        max-height: 150px;
+        overflow-y: auto;
+        border-top: 1px solid #ccc;
+        padding-top: 10px;
+    }
+    .historico-item { margin-bottom: 5px; padding: 5px; border-radius: 5px; }
+    .inteira { background-color: #cce5ff; }
+    .meia { background-color: #fff3cd; }
+    .usado { background-color: #f8d7da; }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🎟️ Validador de Ingressos</h1>
+
+    <label for="ingresso">Número do ingresso:</label>
+    <input type="text" id="ingresso" placeholder="Ex: A123">
+
+    <div class="checkbox-group">
+        <label><input type="checkbox" id="meiaEntrada"> Meia-entrada</label>
+        <label><input type="checkbox" id="documento"> Documento válido apresentado</label>
+    </div>
+
+    <button onclick="validarIngresso()">Validar</button>
+
+    <div class="resultado" id="resultado"></div>
+
+    <div class="historico" id="historico"></div>
+</div>
+
+<script>
+    const ingressos = [
+        { codigo: "A123", usado: false },
+        { codigo: "B456", usado: true },
+        { codigo: "C789", usado: false },
+        { codigo: "D101", usado: false },
+        { codigo: "E202", usado: false }
+    ];
+
+    const historicoDiv = document.getElementById("historico");
+
+    function validarIngresso() {
+        const ingressoInput = document.getElementById("ingresso").value.trim().toUpperCase();
+        const meia = document.getElementById("meiaEntrada").checked;
+        const doc = document.getElementById("documento").checked;
+        const resultado = document.getElementById("resultado");
+
+        let ingressoObj = ingressos.find(i => i.codigo === ingressoInput);
+
+        let podeEntrar = false;
+        let mensagem = "";
+        let classeHistorico = "";
+
+        if (!ingressoObj) {
+            mensagem = "❌ Ingresso inválido!";
+            classeHistorico = "usado";
+        } else if (ingressoObj.usado) {
+            mensagem = "❌ Esse ingresso já foi utilizado!";
+            classeHistorico = "usado";
+        } else if (meia && !doc) {
+            mensagem = "❌ Documento não apresentado!";
+            classeHistorico = "meia";
+        } else {
+            mensagem = "✅ Acesso permitido! Aproveite o filme! 🍿";
+            podeEntrar = true;
+            ingressoObj.usado = true; // marca ingresso como usado
+            classeHistorico = meia ? "meia" : "inteira";
+        }
+
+        resultado.className = "resultado show " + (podeEntrar ? "permissao" : "negado");
+        resultado.textContent = mensagem;
+
+        // Adiciona ao histórico
+        const historicoItem = document.createElement("div");
+        historicoItem.className = `historico-item ${classeHistorico}`;
+        historicoItem.textContent = `${ingressoInput} → ${mensagem}`;
+        historicoDiv.prepend(historicoItem); // coloca no topo
+    }
+</script>
+
+</body>
+</html>
